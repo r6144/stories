@@ -1,0 +1,5 @@
+# PDF 构建中间产物（\.tex / \.aux / \.log，可随时由 tools/build-pdf.ps1 重新生成）
+build/
+
+# uv 的本地缓存（若在此目录跑过 uv）
+.uv-cache/

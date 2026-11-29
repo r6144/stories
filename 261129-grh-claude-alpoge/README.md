@@ -21,6 +21,8 @@
 | `docs/01-创作提案.md` | 主题、体裁、五幕十七场、人物声音、三个关键场面草案、红线 |
 | `docs/02-分场细纲.md` | 每场的功能、节拍、数学、关键台词、字数 |
 | `docs/03-数学附注.md` | 给读完正文的读者：剧中数学概念逐条解释、高秩自守形式、常见误读、进一步阅读 |
+| `pdf/线.pdf`、`pdf/03-数学附注.pdf` | 手机阅读版（`tools/build-pdf.ps1` 生成；开本、字体、公式缩放见 `tools/README.md`） |
+| `tools/` | Markdown → PDF 的构建脚本与 LaTeX 头文件 |
 | `_research/` | 原始资料：Rubinstein outline、zeta paper、Zhang note、Wikipedia 文本 |
 
 ## 数学主参照
@@ -48,3 +50,11 @@
 2. 数学核对：每个上墙的式子对照 `docs/00` §4 与 Rubinstein outline；重点核对新增的 theta lift Eureka 与 $\sqrt X$ 的账。
 3. 决定三页间奏是否保留为独立小节，或并入幕间。
 4. 可选的扩写：Aspen 的会议、Buckmaster 的独立戏、Levent 的家人。
+
+## 导出 PDF
+
+```powershell
+pwsh -File tools/build-pdf.ps1     # 生成 pdf/线.pdf 与 pdf/03-数学附注.pdf
+```
+
+pandoc 负责 Markdown → LaTeX，xelatex 负责排版；中文字体、数学字体、开本、超宽公式的处理都在 `tools/` 里，细节和踩过的坑见 `tools/README.md`。

@@ -1,0 +1,51 @@
+% notes.tex —— 数学附注专用设置
+% A5 开本：148mm × 210mm，10pt 正文，约每行 34 个汉字，
+% 给独立公式留出较宽的行宽。
+%
+% 标题层级：
+%   #  《线》数学附注 -> \section        （书名，不进目录）
+%   ## 1. …           -> \subsection     （节）
+%   ### 2.1 …         -> \subsubsection  （小节）
+
+% 中文正文习惯：首行缩进两字，段间几乎不加空。
+% 注意 parskip 包会在 \begin{document} 时把 parindent 重置为 0，
+% 所以这里必须延到文档开始后再设置。
+\AtBeginDocument{\setlength{\parindent}{2em}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.12em plus 0.1em minus 0.05em}
+
+% 公式多，允许在页内断开长公式所在的段落（不拆公式本身）
+\allowdisplaybreaks[3]
+
+% 书名与节标题：比剧本低调一些，但层次要清楚
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.5\baselineskip plus -1\baselineskip}%
+  {1.6\baselineskip}%
+  {\centering\bfseries\fontsize{20}{26}\selectfont}}
+
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2\baselineskip plus -0.5\baselineskip minus -0.2\baselineskip}%
+  {0.9\baselineskip plus 0.2\baselineskip}%
+  {\bfseries\fontsize{14}{18}\selectfont}}
+
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-1.3\baselineskip plus -0.3\baselineskip}%
+  {0.45\baselineskip}%
+  {\bfseries\normalsize}}
+\makeatother
+
+\hypersetup{pdftitle={《线》数学附注},pdfsubject={数学附注}}
+
+% 附录里的记号表/对照表列多且窄页放不下：整表降一号字、收紧列间距，
+% 让 longtable 的自然宽度落回行宽内。
+\usepackage{etoolbox}
+\makeatletter
+\@ifpackageloaded{longtable}{%
+  \AtBeginEnvironment{longtable}{%
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}%
+    \renewcommand{\arraystretch}{1.15}%
+  }%
+}{}
+\makeatother

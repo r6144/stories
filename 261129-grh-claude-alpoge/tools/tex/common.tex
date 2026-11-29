@@ -1,0 +1,79 @@
+% common.tex —— 两个文档共用的排版设置
+% 由 pandoc -H 载入，位于导言区末尾，因此可以覆盖 pandoc 默认模板的设置。
+%
+% 注意：这里不用 titlesec。titlesec 会接管分节命令，hyperref 的锚点随之失效，
+% 目录/书签会全部指向第 1 页；标题样式改用各文档头文件里的 \@startsection。
+
+% ---------------- 中文与间距 ----------------
+% pandoc 会给 xeCJK 传 space 选项（汉字之间保留空格）。
+% 但本仓库的 .md 只在段落内部换行，pandoc 会把换行变成空格，
+% 于是「。\n下一句」之间会多出一个小空隙。这里改回 nospace。
+\ifdefined\xeCJKsetup
+  \xeCJKsetup{nospace}
+\fi
+
+% 中文字体由 build-pdf.ps1 生成的 font-choice.tex 设置（-CJKFont 参数）：
+% 这台机器上的 Noto Serif CJK 是可变字体，XeTeX 取不到 Regular/Bold，
+% 默认改用 Windows 自带的 SimSun（缺粗体则用 FakeBold 合成）。
+
+% ---------------- 段落 ----------------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em plus 0.2em minus 0.1em}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\allowdisplaybreaks[2]
+
+% 拉丁词默认可断字（附注里的书名、Mathematical 这类长词需要），
+% 但粗体人名（BUCKMASTER 之类）不拆开，否则会断成「BUCKMAS-TER」。
+% CJK 断行不受影响。
+\let\pandoctextbf\textbf
+\renewcommand{\textbf}[1]{{\hyphenpenalty=10000 \exhyphenpenalty=10000 \pandoctextbf{#1}}}
+
+% ---------------- 超宽公式 ----------------
+% build-pdf.ps1 会把 pandoc 输出的独立公式（反斜杠方括号那一对）改写成
+% \shrinkmath{...}；adjustbox 只在公式超出行宽时才缩小，短公式完全不受影响。
+\usepackage{adjustbox}
+\newcommand{\shrinkmath}[1]{%
+  \par\addvspace{\abovedisplayskip}%
+  \noindent\makebox[\linewidth][c]{\adjustbox{max width=\linewidth}{$\displaystyle #1$}}%
+  \par\addvspace{\belowdisplayskip}}
+
+% ---------------- 引用块 ----------------
+% pandoc 的 blockquote 默认两侧都缩进，在窄页上太挤：只缩左侧。
+\renewenvironment{quote}
+  {\list{}{\leftmargin=1.1em \rightmargin=0pt \topsep=0.4em \itemsep=0pt}\item\relax}
+  {\endlist}
+
+% ---------------- 表格与列表 ----------------
+\usepackage{booktabs}
+\usepackage{enumitem}
+\setlist{itemsep=0.15em plus 0.05em, topsep=0.35em, parsep=0pt, partopsep=0pt, leftmargin=1.3em, labelsep=0.5em}
+
+% ---------------- 代码（行内 \texttt）----------------
+% Lean 标识符很长且没有可断点，窄页上会顶出右边距。seqsplit 允许在任意
+% 字符之间断行，代价只是断行处不额外加连字符。
+\usepackage{seqsplit}
+\let\pandoctexttt\texttt
+\renewcommand{\texttt}[1]{\pandoctexttt{\seqsplit{#1}}}
+
+% ---------------- 页眉页脚 ----------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+
+% ---------------- 链接与书签 ----------------
+\hypersetup{hidelinks}
+
+% 标题里的公式会让书签原样露出 LaTeX 命令；
+% 在 PDF 字符串里给常用记号换成可读的字符。
+\pdfstringdefDisableCommands{%
+  \def\zeta{ζ}%
+  \def\theta{θ}%
+  \def\Re{Re}%
+  \def\Rightarrow{⇒}%
+  \def\Leftrightarrow{⇔}%
+  \def\tfrac#1#2{#1/#2}%
+}

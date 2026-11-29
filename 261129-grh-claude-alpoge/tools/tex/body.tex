@@ -1,0 +1,36 @@
+% body.tex —— 剧本《线》专用设置
+% 手机开本：108mm × 185mm，11pt 正文，约每行 23 个汉字。
+%
+% 标题层级（pandoc 的映射）：
+%   #  线        -> \section       （书名，大字居中）
+%   ## 第一幕   -> \subsection    （幕：居中、另起一页）
+%   ### 一｜…   -> \subsubsection （场：左对齐粗体）
+%
+% 幕的“另起一页”由 build-pdf.ps1 在 \hypertarget 之前插 \clearpage 完成
+% （不能放在标题命令内部，否则锚点会落到上一页）。
+
+% 书名
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-6\baselineskip plus -2\baselineskip minus -1\baselineskip}%
+  {1.6\baselineskip}%
+  {\centering\bfseries\fontsize{22}{28}\selectfont}}
+
+% 幕（另起一页，所以上方不留额外空白）
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {0pt}%
+  {1.6\baselineskip plus 0.4\baselineskip}%
+  {\centering\bfseries\fontsize{15}{20}\selectfont}}
+
+% 场
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {1.8\baselineskip plus 0.4\baselineskip minus 0.2\baselineskip}%
+  {0.5\baselineskip plus 0.1\baselineskip}%
+  {\bfseries\normalsize}}
+\makeatother
+
+% 剧本以对白为主：不缩进，段落之间留白稍大
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em plus 0.2em minus 0.1em}
+
+\hypersetup{pdftitle={线},pdfsubject={剧本}}
