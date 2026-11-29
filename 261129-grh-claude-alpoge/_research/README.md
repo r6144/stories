@@ -8,6 +8,7 @@
 | `zeta-paper_v2.pdf` / `.tex` / `.txt` | Rubinstein 265 页 zeta paper，v2 | https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper_v2.pdf |
 | `zhang-note.pdf` / `.txt` | Robin Zhang 70 页 note | https://hexagonmath.org/pdf/2611.00809v2 |
 | `wiki-proof.txt` / `wiki-bio.txt` | Wikipedia 条目的 wikitext | https://en.wikipedia.org/wiki/Alp%C3%B6ge%27s_proof_of_the_Riemann_hypothesis ；https://en.wikipedia.org/wiki/Levent_Alp%C3%B6ge |
+| `remark.txt` / `remark-u8.txt` | `remark.pdf` 的本地文本提取（前者原始编码，后者 UTF-8；不入库） | `f:/src/grh/remark.pdf` |
 
 `remark.pdf` 与 Lean 源码不在本目录：
 
