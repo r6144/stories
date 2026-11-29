@@ -23,6 +23,7 @@
 | `docs/03-数学附注.md` | 给读完正文的读者：剧中数学概念逐条解释、高秩自守形式、常见误读、进一步阅读 |
 | `pdf/线.pdf`、`pdf/03-数学附注.pdf` | 手机阅读版（`tools/build-pdf.ps1` 生成；开本、字体、公式缩放见 `tools/README.md`） |
 | `tools/` | Markdown → PDF 的构建脚本与 LaTeX 头文件 |
+| `video/` | 视频改编试验（Remotion）：场景一的 proof of concept、数学/Lean 渲染、环境自检卡 |
 | `_research/` | 原始资料：Rubinstein outline、zeta paper、Zhang note、Wikipedia 文本 |
 
 ## 数学主参照

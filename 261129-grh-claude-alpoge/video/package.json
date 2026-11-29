@@ -1,0 +1,30 @@
+{
+  "name": "xian-video",
+  "version": "0.1.0",
+  "private": true,
+  "description": "《线》——案头剧改编为视频：Remotion 试验工程",
+  "scripts": {
+    "daemon": "node tools/renderd.cjs",
+    "health": "node tools/req.cjs health",
+    "studio": "node tools/req.cjs studio",
+    "preview": "node tools/req.cjs render comp=Scene01 scale=0.4 preset=ultrafast crf=30 --wait",
+    "final": "node tools/req.cjs render comp=Scene01 scale=1 crf=18 preset=medium --wait",
+    "still": "node tools/req.cjs still comp=Scene01 frame=0",
+    "dev": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Scene01 out/scene01.mp4",
+    "typecheck": "tsc --noEmit",
+    "check:script": "node scripts/check-script.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.547",
+    "katex": "^0.19.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}
