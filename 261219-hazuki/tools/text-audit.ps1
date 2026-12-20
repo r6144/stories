@@ -9,12 +9,19 @@
   - 重复的金额/数字；
   - 常见套语、空回应和含糊的沉默描写；
   - 极短对白与段落密度。
+  Python 可用时，还会调用 text-audit-deep.py，补查：
+  - 解释腔、辩护式收尾和替读者总结的句法；
+  - 耳热、别头发、呼吸停顿、冰屑蓝光等母题密度；
+  - 跨章最长同文片段，以及「遮」「账」等口语硬词的上下文。
 
   这是复核清单，不是自动改稿规则。人名、术语、必要的事实复述
-  （例如同一笔金额在首次出现和落账时）可以保留，但要有明确理由。
+  （例如同一笔金额在首次出现和落账时）和有意呼应可以保留，但要有明确理由。
+  深层报告中的对白会标出“[对白]”；对白里的口语、重复不一定是问题。
 
 .EXAMPLE
   pwsh -File tools/text-audit.ps1 正文/ch02.md
+  pwsh -File tools/text-audit.ps1 正文/ch05.md -NoDeep
+  python -X utf8 tools/text-audit-deep.py
 #>
 [CmdletBinding()]
 param(
@@ -23,7 +30,9 @@ param(
 
     [int]$MinSentenceLength = 5,
     [int]$MinClauseLength = 8,
-    [int]$Top = 20
+    [int]$Top = 20,
+    [int]$DeepTop = 12,
+    [switch]$NoDeep
 )
 
 $ErrorActionPreference = 'Stop'
@@ -164,8 +173,8 @@ $watch = @(
     @{ Label = '笼统的声音描写'; Pattern = '很平|声音还是那样|声音还是很平'; Threshold = 1; Note = '改用停顿、动作、语速等可感细节。' },
     @{ Label = '沉默套语'; Pattern = '没有回答|没有说话|没有接话|没有出声|没有说什么|没有抬头'; Threshold = 2; Note = '超过 2 处就改成动作或留白。' },
     @{ Label = '高频「我知道」'; Pattern = '我知道'; Threshold = 4; Note = '核对每次是否承担了新信息。' },
-    @{ Label = '泛用「账」字'; Pattern = '账'; Threshold = 4; Note = '检查是否能用预算、现金、收支等更准确的说法。' },
-    @{ Label = '旧称「慈善演出」'; Pattern = '慈善'; Threshold = 1; Note = 'ch02 定稿已统一为「夏季公开演出」。' },
+    @{ Label = '泛用「账」字'; Pattern = '(?<!手)账'; Threshold = 4; Note = '检查是否能用预算、现金、收支等更准确的说法；手账不在此列。' },
+    @{ Label = '旧称「慈善演出」'; Pattern = '慈善(?:演出|公演|晚会)'; Threshold = 1; Note = 'ch02 定稿已统一为「夏季公开演出」；「慈善机构」等一般说法不算。' },
     @{ Label = '常见陈词滥调'; Pattern = '仿佛时间静止|五味杂陈|一抹不易察觉|心中一暖|甜甜的|像潮水退下去'; Threshold = 1; Note = '换成具体感官或动作。' },
     @{ Label = '「不是……而是」句式'; Pattern = '不是[^。！？\r\n]{0,18}而是'; Threshold = 1; Note = '核对是否连续使用。' },
     @{ Label = '转场套语'; Pattern = '与此同时|然而|突然'; Threshold = 2; Note = '超过 2 处就改用场景/动作转场。' }
@@ -220,3 +229,20 @@ Write-Output '--- 审校提示 ---'
 Write-Output '- 这是复核清单，不是自动删除清单；专名、必要的数字复现（如首次报价与落账）可保留。'
 Write-Output '- 优先处理：同一件事被解释两遍、同一句台词换个说法又说一次、空回应短对白、前轮已经指出过的套语。'
 Write-Output '- 修改稿请重新运行本脚本；把真实的问题改到重复清单里只剩有意保留的条目。'
+
+# ---------- 8. 深层文风审校（Python） ----------
+if (-not $NoDeep) {
+    $deepScript = Join-Path $PSScriptRoot 'text-audit-deep.py'
+    $python = Get-Command python -ErrorAction SilentlyContinue
+    if ($null -eq $python -or -not (Test-Path -LiteralPath $deepScript)) {
+        Write-Output ''
+        Write-Warning '未找到 Python 或 text-audit-deep.py，跳过解释腔／母题／跨章同文检查；可加 -NoDeep 明示跳过。'
+    } else {
+        Write-Output ''
+        Write-Output '--- 深层文风审校（解释腔／母题复用／跨章同文）---'
+        & $python.Source -X utf8 $deepScript --top $DeepTop $resolved
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "深层审校脚本返回错误码 $LASTEXITCODE；以上字面审校结果仍然有效。"
+        }
+    }
+}
